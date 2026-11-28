@@ -28,7 +28,7 @@ impl AsepriteHitbox {
         Self { tag_name, aseprite }
     }
     fn handle_add(
-        event: On<Add, Self>,
+        event: On<Add<Self>>,
         q: Query<(Entity, &Self)>,
         ase: AseInfo,
         mut commands: Commands,

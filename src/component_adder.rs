@@ -42,7 +42,7 @@ impl<C: Component + Default> ComponentAdder<C> {
 
 pub fn register<T: Component, C: Component + Default, F: QueryFilter + 'static>(app: &mut App) {
     app.add_observer(
-        |event: On<Add, T>,
+        |event: On<Add<T>>,
          mut q: Query<(Entity, &mut ComponentAdder<C>), F>,
          mut commands: Commands| {
             let Ok((entity, mut adder)) = q.get_mut(event.entity) else {
@@ -53,7 +53,7 @@ pub fn register<T: Component, C: Component + Default, F: QueryFilter + 'static>(
     );
 
     app.add_observer(
-        |event: On<Remove, T>,
+        |event: On<Remove<T>>,
          mut q: Query<(Entity, &mut ComponentAdder<C>), F>,
          mut commands: Commands| {
             let Ok((entity, mut adder)) = q.get_mut(event.entity) else {

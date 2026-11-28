@@ -36,7 +36,7 @@ use bevy::{
     transform::TransformSystems,
     window::PrimaryWindow,
 };
-use bevy_egui::{EguiGlobalSettings, EguiPostUpdateSet, PrimaryEguiContext};
+use bevy_egui::{EguiGlobalSettings, EguiPostUpdateSet, EguiPrimaryContextPass, PrimaryEguiContext};
 
 #[allow(unused_imports)]
 pub use window::{NES, PIZZA_TOWER, UFO_50, UFO_50_MOBILE, WindowPluginExt};
@@ -135,6 +135,10 @@ impl Plugin for PixelPerfectCameraPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(self.config.clone());
         app.init_resource::<GameViewSlot>();
+        // PrimaryEguiContext runs this schedule every frame. bevy_egui only creates
+        // it once a system is added, but the first pass still allocates the font
+        // atlas. A missing schedule drops that texture update and panics.
+        app.init_schedule(EguiPrimaryContextPass);
         app.add_plugins(panner::CameraPanner2dPlugin);
         app.add_plugins(bounds::CameraBoundsPlugin);
         app.add_plugins(screen_transition::ScreenTransitionPlugin);

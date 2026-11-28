@@ -32,7 +32,7 @@ impl Plugin for ScreenTransitionPlugin {
 ///
 /// The quad starts on no render layer. Layout puts it on a layer only this
 /// camera draws, and sizes it to the visible view.
-fn spawn_overlay_on_camera(event: On<Add, PixelPerfectCamera>, mut commands: Commands) {
+fn spawn_overlay_on_camera(event: On<Add<PixelPerfectCamera>>, mut commands: Commands) {
     commands.entity(event.entity).with_children(|parent| {
         parent.spawn((
             Sprite::from_color(Color::BLACK.with_alpha(0.0), Vec2::splat(1.0)),

@@ -9,37 +9,37 @@ wasm = []
 
 [dependencies]
 # `2d` profile excludes Bevy's 3d/PBR stack. Audio comes from bevy_kira_audio (ogg).
-bevy = { version = "0.19", default-features = false, features = [
+bevy = { version = "0.20", default-features = false, features = [
   "2d",
   "png",
   "dynamic_linking",
   "ui",
 ] }
-bevy_kira_audio = { version = "0.26.0", default-features = false, features = [
+bevy_kira_audio = { version = "0.27.0", default-features = false, features = [
   "ogg",
 ] }
 # Keep dim2 only — defaults also enable debug-render / picking helpers we are not using yet.
-bevy_asset_loader = { version = "0.27", default-features = false, features = [
+bevy_asset_loader = { version = "0.28", default-features = false, features = [
   "2d",
 ] }
 noise = "0.9.0"
-leafwing-input-manager = "0.21.0"
-bevy-inspector-egui = { version = "0.37.0", default-features = false, features = [
+leafwing-input-manager = "0.22.0"
+bevy-inspector-egui = { version = "0.38.0", default-features = false, features = [
   "2d",
   "bevy_gizmos",
   "documentation",
   "egui_clipboard",
 ] }
-bevy_egui = "0.40"
-bevy_aseprite_ultra = "0.9.0"
-bevy_ecs_ldtk = { version = "0.15.0", features = ["atlas"] }
+bevy_egui = "0.43"
+bevy_aseprite_ultra = "0.10.0"
+bevy_ecs_ldtk = { version = "0.16.0", features = ["atlas"] }
 aseprite-loader = "0.4.2"
 ron = "0.12"
 serde = "1.0.229"
 thiserror = "2.0.21"
 strum = "0.28.0"
 strum_macros = "0.28.0"
-bevy_framepace = "0.22.0"
+bevy_framepace = "0.23.0"
 anyhow = "1.0.104"
 array2d = "0.3.2"
 

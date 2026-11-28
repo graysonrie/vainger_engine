@@ -107,12 +107,12 @@ pub(super) fn build(app: &mut App) {
         );
 }
 
-fn note_camera(event: On<Add, super::PixelPerfectCamera>, mut order: ResMut<ScreenOrder>) {
+fn note_camera(event: On<Add<super::PixelPerfectCamera>>, mut order: ResMut<ScreenOrder>) {
     order.assign(event.entity);
 }
 
 fn forget_camera(
-    event: On<Remove, super::PixelPerfectCamera>,
+    event: On<Remove<super::PixelPerfectCamera>>,
     mut order: ResMut<ScreenOrder>,
     slots: Query<&ScreenSlot>,
     mut commands: Commands,

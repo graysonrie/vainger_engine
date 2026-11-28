@@ -24,7 +24,7 @@ use asset::*;
 ///
 /// Icon glyphs live in slots `128..=252`. Insert them with `code as char`
 /// (GameMaker `chr(n)`).
-#[derive(Component, Clone, Debug)]
+#[derive(Component, Clone, Debug, FromTemplate)]
 #[require(Node)]
 pub struct BitmapText {
     pub text: String,
@@ -36,6 +36,7 @@ pub struct BitmapText {
     pub max_width: Option<u32>,
     pub font: Handle<BitmapFont>,
 }
+
 
 impl BitmapText {
     pub fn new(text: impl Into<String>, font: Handle<BitmapFont>) -> Self {
