@@ -1,39 +1,36 @@
 use crate::{
     collision::{
-        CollisionContacts, get_collision_contacts, move_and_collide, pipeline::{
-            collision_check::SolidWorld, jump::{CollisionJumpPlugin, Gravity}, locomotion::LocomotionDescriptionPlugin, snap_to_ground::SnapToGroundPlugin,
+        CollisionContacts, get_collision_contacts, move_and_collide,
+        pipeline::{
+            jump::{CollisionJumpPlugin, Gravity},
+            locomotion::LocomotionDescriptionPlugin,
+            snap_to_ground::SnapToGroundPlugin,
+            solid_world::{FullSolidWorldSyncSet, SolidWorld, SolidWorldPlugin, SolidWorldType},
         },
-    }, components::Velocity2D, prelude::*, sets::InputsSet,
+    },
+    components::Velocity2D,
+    prelude::*,
+    sets::InputsSet,
 };
 
-pub mod snap_to_ground;
 pub mod bundles;
-pub mod collision_check;
 pub mod collision_handlers;
 pub mod jump;
 pub mod locomotion;
+pub mod snap_to_ground;
+pub mod solid_world;
 
+use bevy::ecs::query::QueryFilter;
 pub use collision_handlers::ldtk::LdtkSolidWorldPlugin;
 
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
 pub struct FullCollision2DSet;
 
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
-pub struct SolidWorldSyncSet;
-
-#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Collision2DSet {
     Jump,
     Move,
     Collide,
-}
-
-#[derive(Default, Clone, PartialEq)]
-pub enum SolidWorldType {
-    Ldtk,
-    #[default]
-    /// You must manually sync to the solid world
-    Custom,
 }
 
 #[derive(Default)]
@@ -63,9 +60,8 @@ impl Plugin for Collision2DPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(CollisionJumpPlugin)
             .add_plugins(LocomotionDescriptionPlugin)
-
             .add_plugins(SnapToGroundPlugin)
-            .init_resource::<SolidWorld>()
+            .add_plugins(SolidWorldPlugin(self.solid_world_type))
             .insert_resource(Collision2DGravityForce(self.gravity))
             .add_systems(
                 Update,
@@ -91,10 +87,7 @@ impl Plugin for Collision2DPlugin {
                     .after(InputsSet)
                     .chain(),
             )
-            .configure_sets(Update, FullCollision2DSet.after(SolidWorldSyncSet));
-        if self.solid_world_type == SolidWorldType::Ldtk {
-            app.add_plugins(LdtkSolidWorldPlugin);
-        }
+            .configure_sets(Update, FullCollision2DSet.after(FullSolidWorldSyncSet));
     }
 }
 
@@ -184,10 +177,16 @@ fn apply_platformer_velocity_from_intent(
 #[derive(Component, Default)]
 pub struct DisablePlatformerMovement;
 
+#[derive(QueryFilter)]
+pub struct CollisionSystemFilter {
+    f1: With<CollisionActor>,
+    f2: Without<DisablePlatformerMovement>,
+}
+
 fn handle_move_and_collide(
     mut q: Query<
         (&mut Transform, &Hitbox, &mut Velocity2D),
-        (With<CollisionActor>, Without<DisablePlatformerMovement>),
+        (CollisionSystemFilter, Without<CustomCollisionProbe>),
     >,
     solid: Res<SolidWorld>,
 ) {
@@ -199,7 +198,7 @@ fn handle_move_and_collide(
 }
 
 fn update_contacts(
-    mut q: Query<(&Transform, &Hitbox, &mut CollisionContacts)>,
+    mut q: Query<(&Transform, &Hitbox, &mut CollisionContacts), Without<CustomCollisionProbe>>,
     solid: Res<SolidWorld>,
 ) {
     for (transform, hitbox, mut contacts) in &mut q {
@@ -209,3 +208,5 @@ fn update_contacts(
     }
 }
 
+#[derive(Component)]
+pub struct CustomCollisionProbe;

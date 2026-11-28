@@ -7,23 +7,10 @@ pub use ldtk::*;
 
 /// Represents a theoretical hitbox
 #[derive(Clone, Debug, Component, Default)]
+#[require(Visibility)]
 pub struct Hitbox {
     size: UVec2,
     anchor: Anchor,
-}
-
-#[derive(Clone, Debug, Copy)]
-pub struct MinMax {
-    pub min: Vec2,
-    pub max: Vec2,
-}
-impl MinMax {
-    pub fn shrink_by_val(&self, val: Vec2) -> Self {
-        MinMax {
-            min: self.min + val,
-            max: self.max - val,
-        }
-    }
 }
 
 impl Hitbox {
@@ -36,6 +23,26 @@ impl Hitbox {
             size: uvec2(width, height),
             anchor,
         }
+    }
+
+    /// gives you the y coordinate of the bottom of the hitbox in the world space
+    pub fn top(&self, world_pos: Vec2) -> f32 {
+        self.four_corners_in_world(world_pos)[3].y
+    }
+
+    /// Gives you the y coordinate of the bottom of the hitbox in the world space
+    pub fn bottom(&self, world_pos: Vec2) -> f32 {
+        self.four_corners_in_world(world_pos)[0].y
+    }
+
+    /// Gives you the x coordinate of the right of the hitbox in the world space
+    pub fn right(&self, world_pos: Vec2) -> f32 {
+        self.four_corners_in_world(world_pos)[1].x
+    }
+
+    /// Gives you the x coordinate of the left of the hitbox in the world space
+    pub fn left(&self, world_pos: Vec2) -> f32 {
+        self.four_corners_in_world(world_pos)[0].x
     }
 
     /// Returns the pixel positions that represent the four corners of this bounding box
@@ -72,14 +79,14 @@ impl Hitbox {
         })
     }
 
-    /// Nearly same functionality as `four_corners_in_world`
-    ///
+    /// Express the hitbox as a `Rect`, factoring in the world position (which will
+    /// automatically take into account the anchor of this hitbox)
     // TODO: see if this can be made any more efficient
-    pub fn min_max_positions_in_world(&self, world_pos: Vec2) -> MinMax {
+    pub fn world_rect(&self, world_pos: Vec2) -> Rect {
         let corners = self.four_corners_in_world(world_pos);
         let min = corners.into_iter().reduce(Vec2::min).unwrap();
         let max = corners.into_iter().reduce(Vec2::max).unwrap();
-        MinMax { min, max }
+        Rect::from_corners(min, max)
     }
 
     #[inline]

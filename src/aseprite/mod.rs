@@ -69,6 +69,21 @@ impl AseInfo<'_> {
         Some(rect.size().as_vec2())
     }
 
+    /// Note: use `Sprite::rect` if the goal is purely visual. This function has to crop the
+    /// texture atlas image each time, so it should only been used if you need it for pixel manipulation
+    /// or other stuff
+    pub fn tag_as_image(&self, handle: &Handle<Aseprite>, tag_name: &str) -> Option<Image> {
+        let ase = self.get(handle)?;
+        let tag = ase.tags.get(tag_name)?;
+        let layout = self.layouts.get(&ase.atlas_layout)?;
+        let image = self.images.get(&ase.atlas_image)?;
+        let frame = *tag.range.start() as usize;
+        let idx = ase.get_atlas_index(frame);
+        let rect = layout.textures.get(idx)?;
+
+        Some(image.crop(*rect))
+    }
+
     /// Returns the UV coords of the slice on its texture atlas
     ///
     /// Will return `None` if the slice does not exis

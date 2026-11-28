@@ -1,5 +1,5 @@
 use crate::{
-    collision::pipeline::{SolidWorldSyncSet, collision_check::SolidWorld},
+    collision::pipeline::solid_world::{SolidWorld, SolidWorldSyncSet},
     ldtk::int_grid_cells::{IntGridCells, populate_int_grid_cells},
     prelude::*,
 };
@@ -12,7 +12,7 @@ impl Plugin for LdtkSolidWorldPlugin {
         app.init_resource::<SolidWorld>().add_systems(
             Update,
             sync_solid_world_from_ldtk
-                .in_set(SolidWorldSyncSet)
+                .in_set(SolidWorldSyncSet::MainWorld)
                 .after(populate_int_grid_cells),
         );
     }

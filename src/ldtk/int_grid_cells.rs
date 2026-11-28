@@ -40,8 +40,8 @@ impl IntGridCells {
             return false;
         }
 
-        let MinMax { min, max } = hitbox
-            .min_max_positions_in_world(world_pos)
+        let Rect { min, max } = hitbox
+            .world_rect(world_pos)
             .shrink_by_val(Vec2::splat(0.001));
 
         let cell = self.cell_size as f32;
