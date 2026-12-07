@@ -4,7 +4,7 @@ use bevy::ecs::query::QueryFilter;
 
 use crate::prelude::*;
 
-#[derive(Component)]
+#[derive(Component, Clone)]
 pub struct ComponentAdder<C: Component + Default> {
     _p: PhantomData<C>,
     current_amount: u32,
