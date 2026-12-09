@@ -29,6 +29,23 @@ pub trait TransformExt {
     fn x(&self) -> f32;
 }
 
+pub trait OnlyTransformExt {
+    fn from_vec2(vec2: Vec2) -> Self;
+    /// Sets the x and y of `self` to  the x and y of `other`
+    fn set_2d_pos_to(&mut self, other: &Self) -> &Self;
+}
+
+impl OnlyTransformExt for Transform {
+    fn from_vec2(vec2: Vec2) -> Self {
+        Self::from_xyz(vec2.x, vec2.y, 0.)
+    }
+    fn set_2d_pos_to(&mut self, other: &Self) -> &Self {
+        self.translation.x = other.translation.x;
+        self.translation.y = other.translation.y;
+        self
+    }
+}
+
 impl TransformExt for Transform {
     fn get_2d_pos(&self) -> Vec2 {
         self.translation.truncate()
