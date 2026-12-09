@@ -1,6 +1,7 @@
 use bevy::window::WindowMode;
 use bevy_egui::EguiPlugin;
 use bevy_framepace::Limiter;
+use bevy_inspector_egui::quick::WorldInspectorPlugin;
 
 use crate::{
     aseprite::{
@@ -16,12 +17,20 @@ pub struct Default2DGameSettings {
     pub game_res: GameResSettings,
     // TODO: should be gated behind a feature
     pub use_ldtk: bool,
+    pub use_egui_inspector: bool,
+}
+impl Default2DGameSettings {
+    fn with_egui_inspector(mut self) -> Self {
+        self.use_egui_inspector = true;
+        self
+    }
 }
 impl Default for Default2DGameSettings {
     fn default() -> Self {
         Self {
             game_res: Default::default(),
             use_ldtk: true,
+            use_egui_inspector: false,
         }
     }
 }
@@ -96,6 +105,9 @@ impl AppExt for App {
 
         if settings.use_ldtk {
             self.add_plugins(LdtkPlugin).add_plugins(IntGridCellsPlugin);
+        }
+        if settings.use_egui_inspector {
+            self.add_plugins(WorldInspectorPlugin::new());
         }
 
         self
