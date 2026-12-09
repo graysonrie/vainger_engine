@@ -75,7 +75,7 @@ impl TransformExt for GlobalTransform {
 
 pub trait Vec3Ext {
     /// Adds the 2D position to this, preserving the z value
-    fn add_2d_pos(&mut self, pos: &Vec2);
+    fn add_2d_pos(&mut self, pos: Vec2);
     fn add_to_x(self, val: f32) -> Vec3;
     fn add_to_y(self, val: f32) -> Vec3;
     fn add_to_z(self, val: f32) -> Vec3;
@@ -83,7 +83,7 @@ pub trait Vec3Ext {
     fn set_xy_from_vec2(&mut self, v: Vec2);
 }
 impl Vec3Ext for Vec3 {
-    fn add_2d_pos(&mut self, pos: &Vec2) {
+    fn add_2d_pos(&mut self, pos: Vec2) {
         self.x += pos.x;
         self.y += pos.y;
     }
