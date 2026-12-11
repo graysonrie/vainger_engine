@@ -29,13 +29,35 @@ pub trait TransformExt {
     fn x(&self) -> f32;
 }
 
+/// util methods that should only apply to Transform and not GlobalTransform
 pub trait OnlyTransformExt {
     fn from_vec2(vec2: Vec2) -> Self;
     /// Sets the x and y of `self` to  the x and y of `other`
     fn set_2d_pos_to(&mut self, other: &Self) -> &Self;
+    /// Lerps the position to RHS, retaining the current Z value.
+    fn lerp_2d(&mut self, rhs: Vec2, s: f32) -> &Self;
+    /// Example usage:
+    /// ```ignore
+    /// transform.ease_2d(target, t, EaseFunction::CubicOut);
+    /// transform.ease_2d(target, t, SmoothStepCurve);
+    /// ```
+    fn ease_2d<C: Curve<f32>>(&mut self, rhs: Vec2, t: f32, ease: C) -> &Self;
+    fn ease_2d_from<C: Curve<f32>>(&mut self, start: Vec2, end: Vec2, t: f32, ease: C) -> &Self;
 }
 
 impl OnlyTransformExt for Transform {
+    fn ease_2d<C: Curve<f32>>(&mut self, rhs: Vec2, t: f32, ease: C) -> &Self {
+        self.lerp_2d(rhs, ease.sample_clamped(t))
+    }
+    fn ease_2d_from<C: Curve<f32>>(&mut self, start: Vec2, end: Vec2, t: f32, ease: C) -> &Self {
+        let new_pos = start.lerp(end, ease.sample_clamped(t));
+        self.translation.set_xy_from_vec2(new_pos);
+        self
+    }
+    fn lerp_2d(&mut self, rhs: Vec2, s: f32) -> &Self {
+        self.translation = self.translation.lerp_2d(rhs, s).extend(self.translation.z);
+        self
+    }
     fn from_vec2(vec2: Vec2) -> Self {
         Self::from_xyz(vec2.x, vec2.y, 0.)
     }
@@ -81,8 +103,14 @@ pub trait Vec3Ext {
     fn add_to_z(self, val: f32) -> Vec3;
     fn set_xy(&mut self, x: f32, y: f32);
     fn set_xy_from_vec2(&mut self, v: Vec2);
+    #[must_use]
+    fn lerp_2d(self, rhs: Vec2, s: f32) -> Vec2;
 }
 impl Vec3Ext for Vec3 {
+    fn lerp_2d(self, rhs: Vec2, s: f32) -> Vec2 {
+        self.lerp(rhs.extend(0.), s).truncate()
+    }
+
     fn add_2d_pos(&mut self, pos: Vec2) {
         self.x += pos.x;
         self.y += pos.y;

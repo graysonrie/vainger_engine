@@ -2,10 +2,13 @@ pub mod bounds;
 mod config;
 pub mod follow;
 mod layout;
+pub mod motion;
 mod panner;
-mod snap;
+mod getter;
+pub use getter::*;
 pub mod pointer;
 pub mod screen_transition;
+mod snap;
 #[cfg(target_arch = "wasm32")]
 mod web_color;
 
@@ -36,7 +39,9 @@ use bevy::{
     transform::TransformSystems,
     window::PrimaryWindow,
 };
-use bevy_egui::{EguiGlobalSettings, EguiPostUpdateSet, EguiPrimaryContextPass, PrimaryEguiContext};
+use bevy_egui::{
+    EguiGlobalSettings, EguiPostUpdateSet, EguiPrimaryContextPass, PrimaryEguiContext,
+};
 
 #[allow(unused_imports)]
 pub use window::{NES, PIZZA_TOWER, UFO_50, UFO_50_MOBILE, WindowPluginExt};
@@ -140,6 +145,7 @@ impl Plugin for PixelPerfectCameraPlugin {
         // atlas. A missing schedule drops that texture update and panics.
         app.init_schedule(EguiPrimaryContextPass);
         app.add_plugins(panner::CameraPanner2dPlugin);
+        app.add_plugins(motion::CameraMotionPlugin);
         app.add_plugins(bounds::CameraBoundsPlugin);
         app.add_plugins(screen_transition::ScreenTransitionPlugin);
         app.add_plugins(follow::PixelPerfectCameraFollowPlugin);

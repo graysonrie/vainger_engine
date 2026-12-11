@@ -1,5 +1,10 @@
+use std::time::Duration;
+
+use bevy::math::VectorSpace;
+
 use crate::prelude::*;
 pub mod glide;
+pub mod to_point;
 
 #[derive(Clone, Debug, Copy, Default)]
 pub enum HorizontalDirection {
@@ -21,6 +26,45 @@ pub struct MovementPlugin;
 
 impl Plugin for MovementPlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins(glide::MovementGlidePlugin);
+        app.add_plugins(glide::MovementGlidePlugin)
+            .add_plugins(to_point::MovementToPointPlugin);
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct EasingPoints<T> {
+    elapsed: f32,
+    duration: f32,
+    from: T,
+    to: T,
+    ease: EaseFunction,
+}
+pub struct EasingPointOutput<T> {
+    current: T,
+    is_finished: bool,
+}
+impl<T: VectorSpace<Scalar = f32>> EasingPoints<T> {
+    pub fn new(duration: Duration, from: T, to: T, ease: EaseFunction) -> Self {
+        Self {
+            elapsed: 0.,
+            duration: duration.as_secs_f32(),
+            from,
+            to,
+            ease,
+        }
+    }
+    #[must_use]
+    pub fn step(&mut self, time: &Time) -> EasingPointOutput<T> {
+        self.elapsed += time.delta_secs();
+        let t = if self.duration > 0. {
+            (self.elapsed / self.duration).clamp(0., 1.)
+        } else {
+            1.
+        };
+        let pos = self.from.lerp(self.to, self.ease.sample_clamped(t));
+        EasingPointOutput {
+            current: pos,
+            is_finished: self.elapsed >= self.duration,
+        }
     }
 }

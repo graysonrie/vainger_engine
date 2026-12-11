@@ -39,3 +39,4 @@ pub use crate::component_adder::*;
 pub use crate::inputs::ActionStateExt;
 pub use crate::sets::*;
 pub use thiserror::Error;
+pub use crate::movement::to_point::*;
