@@ -2,6 +2,7 @@ pub mod bounds;
 mod config;
 pub mod follow;
 mod layout;
+pub mod util;
 pub mod motion;
 mod panner;
 mod getter;

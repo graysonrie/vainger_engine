@@ -7,7 +7,7 @@ pub enum FollowType {
 }
 
 /// Marker component that tells the pixel perfect camera to follow this entity
-#[derive(Component)]
+#[derive(Component, Clone)]
 pub struct PixelPerfectCameraFollow {
     /// A value like `4.` is a good amount
     pub follow_type: FollowType,
@@ -16,11 +16,10 @@ pub struct PixelPerfectCameraFollow {
 }
 #[allow(unused)]
 impl PixelPerfectCameraFollow {
-
-    pub fn new_instant()-> Self {
+    pub fn new_instant() -> Self {
         Self {
             follow_type: FollowType::Instant,
-            camera: None
+            camera: None,
         }
     }
 

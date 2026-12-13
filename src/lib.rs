@@ -2,6 +2,7 @@ pub mod app;
 pub mod aseprite;
 pub mod assets;
 pub mod collision;
+pub mod timer;
 pub mod colors;
 pub mod component_adder;
 pub mod components;

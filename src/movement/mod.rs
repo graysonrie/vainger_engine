@@ -40,8 +40,8 @@ pub struct EasingPoints<T> {
     ease: EaseFunction,
 }
 pub struct EasingPointOutput<T> {
-    current: T,
-    is_finished: bool,
+    pub current: T,
+    pub is_finished: bool,
 }
 impl<T: VectorSpace<Scalar = f32>> EasingPoints<T> {
     pub fn new(duration: Duration, from: T, to: T, ease: EaseFunction) -> Self {

@@ -34,6 +34,10 @@ fn go_to_point(
 
         if out.is_finished {
             commands.entity(entity).remove::<GoToPoint>();
+            commands.entity(entity).trigger(GoToPointCompleted);
         }
     }
 }
+
+#[derive(EntityEvent)]
+pub struct GoToPointCompleted(pub Entity);

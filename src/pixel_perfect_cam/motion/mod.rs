@@ -1,6 +1,4 @@
-use std::time::Duration;
-
-use crate::movement::MovementSet;
+use crate::movement::{EasingPoints, MovementSet};
 
 use super::*;
 
@@ -19,14 +17,8 @@ impl Plugin for CameraMotionPlugin {
 
 /// Tip: use the [`DoZoomInto`] to avoid having to find the camera
 /// to put this on
-#[derive(Component, Clone)]
-pub struct ZoomInto {
-    start_zoom: f32,
-    end_zoom: f32,
-    duration: f32,
-    elapsed: f32,
-    ease: EaseFunction,
-}
+#[derive(Component, Clone, Deref, DerefMut)]
+pub struct ZoomInto(pub EasingPoints<f32>);
 
 #[derive(Event)]
 pub struct DoZoomInto {
@@ -63,25 +55,16 @@ impl DoZoomInto {
     }
 }
 
-impl ZoomInto {
-    pub fn new(start_zoom: f32, end_zoom: f32, duration: Duration, ease: EaseFunction) -> Self {
-        Self {
-            start_zoom,
-            end_zoom,
-            duration: duration.as_secs_f32(),
-            elapsed: 0.,
-            ease,
-        }
-    }
-}
-
 fn zoom_into(
-    mut cams: Query<(&mut CameraZoom, &ZoomInto), With<PixelPerfectCamera>>,
+    mut cams: Query<(&mut CameraZoom, &mut ZoomInto, Entity), With<PixelPerfectCamera>>,
     mut commands: Commands,
     time: Res<Time>,
 ) {
-  for (mut zoom, zoom_into) in &mut cams {
-    zoom.0 = zoom_into.
-
-  }
+    for (mut zoom, mut zoom_into, entity) in &mut cams {
+        let out = zoom_into.step(&time);
+        zoom.0 = out.current;
+        if out.is_finished {
+            commands.entity(entity).remove::<ZoomInto>();
+        }
+    }
 }
