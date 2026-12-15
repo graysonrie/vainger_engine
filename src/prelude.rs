@@ -42,3 +42,4 @@ pub use thiserror::Error;
 pub use crate::movement::to_point::*;
 pub use crate::timer::*;
 pub use crate::event::*;
+pub use crate::ui::fonts::sync::*;

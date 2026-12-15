@@ -1,5 +1,6 @@
 use crate::prelude::*;
 pub mod asset;
+pub mod sync;
 use asset::*;
 
 /// Pixel-perfect UI text using the a bitmap font.
@@ -36,7 +37,6 @@ pub struct BitmapText {
     pub max_width: Option<u32>,
     pub font: Handle<BitmapFont>,
 }
-
 
 impl BitmapText {
     pub fn new(text: impl Into<String>, font: Handle<BitmapFont>) -> Self {

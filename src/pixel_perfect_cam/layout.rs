@@ -291,9 +291,10 @@ fn sync_outer_letterbox(
 fn resize_slot(images: &mut Assets<Image>, slot: &mut ScreenSlot, rect: URect, res: u32) {
     let target = target_extent(rect, res);
     if let Some(mut image) = images.get_mut(&slot.image)
-        && image.texture_descriptor.size != target {
-            image.resize(target);
-        }
+        && image.texture_descriptor.size != target
+    {
+        image.resize(target);
+    }
     slot.rect = rect;
 }
 
@@ -452,4 +453,51 @@ fn split_sizes(total: u32, parts: usize) -> Vec<u32> {
     (0..parts)
         .map(|index| base + u32::from((index as u32) < remainder))
         .collect()
+}
+
+/// Right now only works with one cam (no splitscreen)
+#[derive(SystemParam)]
+pub struct CameraLayoutInfo<'w, 's> {
+    cameras: Query<
+        'w,
+        's,
+        (&'static Transform, &'static CameraZoom, &'static ScreenSlot),
+        With<PixelPerfectCamera>,
+    >,
+}
+
+impl CameraLayoutInfo<'_, '_> {
+    /// CameraZoom treats non-positive values as 1.
+    pub fn actual_zoom(&self) -> f32 {
+        let (_, zoom, _) = self
+            .cameras
+            .single()
+            .expect("CameraLayoutInfo is not compatible with multiple cameras!");
+
+        if zoom.0 > 0. { zoom.0 } else { 1. }
+    }
+
+    pub fn canvas_size(&self) -> Vec2 {
+        let (_, _, slot) = self
+            .cameras
+            .single()
+            .expect("CameraLayoutInfo is not compatible with multiple cameras!");
+
+        slot.rect.size().as_vec2()
+    }
+
+    pub fn camera_pos(&self) -> Vec2 {
+        let (transform, _, _) = self
+            .cameras
+            .single()
+            .expect("CameraLayoutInfo is not compatible with multiple cameras!");
+        transform.get_2d_pos()
+    }
+
+    pub fn world_pos_to_ui_pos(&self, world_pos: Vec2) -> Vec2 {
+        let local = (world_pos - self.camera_pos()) * self.actual_zoom();
+        let canvas = self.canvas_size();
+
+        Vec2::new(canvas.x * 0.5 + local.x, canvas.y * 0.5 - local.y).round()
+    }
 }
