@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use crate::movement::{EasingPoints, MovementSet};
 
 use super::*;
@@ -66,5 +68,27 @@ fn zoom_into(
         if out.is_finished {
             commands.entity(entity).remove::<ZoomInto>();
         }
+    }
+}
+
+#[derive(SystemParam)]
+pub struct CamZoomer<'w, 's> {
+    only_zoom: Single<'w, 's, &'static CameraZoom, With<PixelPerfectCamera>>,
+    commands: Commands<'w, 's>,
+}
+
+impl CamZoomer<'_, '_> {
+    /// Assumes there is only one camera.
+    ///
+    /// Triggers a CubicInOut zoom from the current zoom to
+    /// the target one
+    pub fn basic_zoom(&mut self, to: f32, duration: Duration) {
+        self.commands
+            .trigger(DoZoomInto::for_only(ZoomInto(EasingPoints::new(
+                duration,
+                self.only_zoom.0,
+                to,
+                EaseFunction::CubicInOut,
+            ))))
     }
 }

@@ -1,6 +1,7 @@
 pub mod app;
 pub mod aseprite;
 pub mod assets;
+pub mod event;
 pub mod collision;
 pub mod timer;
 pub mod colors;
