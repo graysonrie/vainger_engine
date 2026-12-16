@@ -5,6 +5,7 @@ pub mod event;
 pub mod collision;
 pub mod timer;
 pub mod colors;
+pub mod math;
 pub mod component_adder;
 pub mod components;
 mod debug_draw;
