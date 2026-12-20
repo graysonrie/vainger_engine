@@ -73,7 +73,7 @@ fn zoom_into(
 
 #[derive(SystemParam)]
 pub struct CamZoomer<'w, 's> {
-    only_zoom: Single<'w, 's, &'static CameraZoom, With<PixelPerfectCamera>>,
+    only_zoom: Single<'w, 's, &'static mut CameraZoom, With<PixelPerfectCamera>>,
     commands: Commands<'w, 's>,
 }
 
@@ -90,5 +90,9 @@ impl CamZoomer<'_, '_> {
                 to,
                 EaseFunction::CubicInOut,
             ))))
+    }
+
+    pub fn add_clamped(&mut self, value: f32, min: f32, max: f32) {
+        self.only_zoom.0 = (self.only_zoom.0 + value).clamp(min, max);
     }
 }

@@ -7,18 +7,14 @@ pub struct EventTimerTickSet;
 
 pub trait AppEventTimerExt {
     fn add_event_timer<E: Event<Trigger<'static>: Default> + Default>(&mut self) -> &mut Self;
-    fn add_entity_event_timer<E: EntityEvent<Trigger<'static>: Default> + Default>(
-        &mut self,
-    ) -> &mut Self;
+    fn add_entity_event_timer<E: EntityEvent<Trigger<'static>: Default>>(&mut self) -> &mut Self;
 }
 
 impl AppEventTimerExt for App {
     fn add_event_timer<E: Event<Trigger<'static>: Default> + Default>(&mut self) -> &mut Self {
         register_timer::<E>(self)
     }
-    fn add_entity_event_timer<E: EntityEvent<Trigger<'static>: Default> + Default>(
-        &mut self,
-    ) -> &mut Self {
+    fn add_entity_event_timer<E: EntityEvent<Trigger<'static>: Default>>(&mut self) -> &mut Self {
         register_entity_timer::<E>(self)
     }
 }
@@ -31,7 +27,7 @@ pub(crate) fn register_timer<E: Event<Trigger<'static>: Default> + Default>(
     app
 }
 
-pub(crate) fn register_entity_timer<E: EntityEvent<Trigger<'static>: Default> + Default>(
+pub(crate) fn register_entity_timer<E: EntityEvent<Trigger<'static>: Default>>(
     app: &mut App,
 ) -> &mut App {
     app.add_systems(Update, tick_entity_event::<E>.in_set(EventTimerTickSet));
@@ -44,12 +40,12 @@ pub(crate) fn register_entity_timer<E: EntityEvent<Trigger<'static>: Default> + 
 /// **IMPORTANT**: you will need to register the event timer on the `App` with
 /// `App.add_event_timer`, otherwise, the timer will not count down
 #[derive(Component)]
-pub struct EventTimer<E: Event<Trigger<'static>: Default> + Default> {
+pub struct EventTimer<E: Event<Trigger<'static>: Default>> {
     timer: Timer,
     _p: PhantomData<E>,
 }
 
-impl<E: Event<Trigger<'static>: Default> + Default> EventTimer<E> {
+impl<E: Event<Trigger<'static>: Default>> EventTimer<E> {
     pub fn new(duration: Duration) -> Self {
         Self {
             timer: Timer::new(duration, TimerMode::Once),

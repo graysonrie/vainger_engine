@@ -24,6 +24,7 @@ impl AsepriteHitbox {
         }
     }
 
+    /// Uses the frame with `tag_name` as the hitbox, as opposed to the default "hitbox" tag
     pub fn new_with_tag_name(aseprite: Handle<Aseprite>, tag_name: &'static str) -> Self {
         Self { tag_name, aseprite }
     }

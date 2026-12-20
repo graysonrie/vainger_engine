@@ -39,6 +39,7 @@ pub struct GameResSettings {
     /// How large (in pixels) the game viewport is
     pub resolution: UVec2,
     pub window_scale: u32,
+    pub camera_texel_res: u32,
     pub window_mode: WindowMode,
 }
 impl Default for GameResSettings {
@@ -52,8 +53,14 @@ impl GameResSettings {
         Self {
             resolution,
             window_scale,
+            camera_texel_res: 1,
             window_mode: WindowMode::Windowed,
         }
+    }
+
+    pub fn with_cam_texel_res(mut self, res:u32)-> Self {
+        self.camera_texel_res = res;
+        self
     }
 
     /// New game res with borderless fullscreen mode
@@ -61,6 +68,7 @@ impl GameResSettings {
         Self {
             resolution,
             window_scale,
+            camera_texel_res: 1,
             window_mode: WindowMode::BorderlessFullscreen(MonitorSelection::Current),
         }
     }
@@ -94,7 +102,10 @@ impl AppExt for App {
         .add_plugins(DebugHitboxPlugin)
         .add_plugins(AsepriteAnimationPlugin)
         .add_plugins(AsepriteExtPlugin)
-        .add_plugins(PixelPerfectCameraPlugin::of_size(settings.game_res.resolution).with_res(1))
+        .add_plugins(
+            PixelPerfectCameraPlugin::of_size(settings.game_res.resolution)
+                .with_res(settings.game_res.camera_texel_res),
+        )
         .add_plugins(AsepriteHitboxPlugin)
         .add_plugins(MovementPlugin)
         .add_plugins(UiPlugin)

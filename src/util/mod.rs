@@ -3,6 +3,7 @@ use bevy::{
     render::render_resource::{Extent3d, TextureDimension},
 };
 
+pub mod shape;
 use crate::prelude::*;
 use std::fmt::Display;
 
@@ -43,6 +44,7 @@ pub trait OnlyTransformExt {
     /// ```
     fn ease_2d<C: Curve<f32>>(&mut self, rhs: Vec2, t: f32, ease: C) -> &Self;
     fn ease_2d_from<C: Curve<f32>>(&mut self, start: Vec2, end: Vec2, t: f32, ease: C) -> &Self;
+    fn with_z(&mut self, z: f32) -> &Self;
 }
 
 impl OnlyTransformExt for Transform {
@@ -64,6 +66,10 @@ impl OnlyTransformExt for Transform {
     fn set_2d_pos_to(&mut self, other: &Self) -> &Self {
         self.translation.x = other.translation.x;
         self.translation.y = other.translation.y;
+        self
+    }
+    fn with_z(&mut self, z: f32) -> &Self {
+        self.translation.z = z;
         self
     }
 }
@@ -320,5 +326,18 @@ impl ImageExt for Image {
             .iter()
             .map(|pixel| if pixel[3] == 0 { 0 } else { 1 })
             .collect()
+    }
+}
+
+pub trait BoolExt {
+    fn as_i32(&self) -> i32;
+}
+
+impl BoolExt for bool {
+    fn as_i32(&self) -> i32 {
+        match self {
+            true => 1,
+            false => 0,
+        }
     }
 }

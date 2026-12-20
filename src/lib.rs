@@ -1,4 +1,5 @@
 pub mod app;
+pub mod scenes;
 pub mod aseprite;
 pub mod assets;
 pub mod event;

@@ -8,6 +8,7 @@ where
 {
     /// The X and Y components in the output will either be -1, 0, or 1, with nothing in between
     fn clamped_axis_pair_binary(&self, action: &A, stick_deadzone: f32) -> IVec2;
+    fn compare_pressed_and_if_not_zero<F: FnMut(i32)>(&self, left: &A, right: &A, if_not_zero: F);
 }
 
 impl<A> ActionStateExt<A> for ActionState<A>
@@ -27,6 +28,20 @@ where
             val.y.signum() as i32
         };
         ivec2(x, y)
+    }
+
+    /// Treats left and right as binary inputs, and executes the closure if `right - left` is not zero
+    fn compare_pressed_and_if_not_zero<F: FnMut(i32)>(
+        &self,
+        left: &A,
+        right: &A,
+        mut if_not_zero: F,
+    ) {
+        let result = self.pressed(right).as_i32() - self.pressed(left).as_i32();
+
+        if result != 0 {
+            if_not_zero(result)
+        }
     }
 }
 
