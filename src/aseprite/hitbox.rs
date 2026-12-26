@@ -48,3 +48,4 @@ impl AsepriteHitbox {
         e.insert((frame.sprite_anchor, frame.hitbox));
     }
 }
+

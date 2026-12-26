@@ -2,6 +2,8 @@ use std::time::Duration;
 
 use crate::{aseprite::types::TileSprite, prelude::*};
 pub mod animation;
+#[cfg(feature = "avian")]
+pub mod collider;
 pub mod hitbox;
 pub mod types;
 pub mod util;
@@ -80,6 +82,22 @@ impl AseInfo<'_> {
         let frame = *tag.range.start() as usize;
         let idx = ase.get_atlas_index(frame);
         let rect = layout.textures.get(idx)?;
+
+        Some(image.crop(*rect))
+    }
+
+    /// Crops the named slice out of the atlas as a standalone image.
+    ///
+    /// Use `Sprite`/`AseSlice` if the goal is purely visual. This crops the
+    /// texture atlas each time, so it is meant for pixel manipulation.
+    ///
+    /// Returns `None` if the slice, atlas, or image is missing.
+    pub fn slice_as_image(&self, handle: &Handle<Aseprite>, slice_name: &str) -> Option<Image> {
+        let ase = self.get(handle)?;
+        let slice = ase.slices.get(slice_name)?;
+        let layout = self.layouts.get(&ase.atlas_layout)?;
+        let image = self.images.get(&ase.atlas_image)?;
+        let rect = layout.textures.get(slice.atlas_id)?;
 
         Some(image.crop(*rect))
     }

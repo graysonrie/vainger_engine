@@ -6,6 +6,7 @@ edition = "2024"
 [features]
 default = []
 wasm = []
+avian = ["dep:avian2d"]
 
 [dependencies]
 # `2d` profile excludes Bevy's 3d/PBR stack. Audio comes from bevy_kira_audio (ogg).
@@ -42,6 +43,7 @@ strum_macros = "0.28.0"
 bevy_framepace = "0.23.0"
 anyhow = "1.0.104"
 array2d = "0.3.2"
+avian2d = { version = "0.8", optional = true }
 
 # Used only to retag the WebGL canvas after wgpu has created it.
 [target.'cfg(target_arch = "wasm32")'.dependencies]

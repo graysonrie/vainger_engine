@@ -3,6 +3,7 @@ use bevy::{
     render::render_resource::{Extent3d, TextureDimension},
 };
 
+pub mod image;
 pub mod shape;
 use crate::prelude::*;
 use std::fmt::Display;

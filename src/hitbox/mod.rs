@@ -119,8 +119,20 @@ impl Hitbox {
         (local_bottom_center - anchor) * size
     }
 
+    pub fn width_f32(&self) -> f32 {
+        self.size.x as f32
+    }
+
+    pub fn height_f32(&self) -> f32 {
+        self.size.y as f32
+    }
+
     pub fn width(&self) -> u32 {
         self.size.x
+    }
+
+    pub fn height(&self) -> u32 {
+        self.size.y
     }
 
     pub fn width_half(&self) -> u32 {

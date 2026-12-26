@@ -3,6 +3,8 @@ use bevy_egui::EguiPlugin;
 use bevy_framepace::Limiter;
 use bevy_inspector_egui::quick::WorldInspectorPlugin;
 
+#[cfg(feature = "avian")]
+use crate::aseprite::collider::AsepriteColliderPlugin;
 use crate::{
     aseprite::{
         AsepriteExtPlugin, animation::AsepriteAnimationPlugin, hitbox::AsepriteHitboxPlugin,
@@ -58,7 +60,7 @@ impl GameResSettings {
         }
     }
 
-    pub fn with_cam_texel_res(mut self, res:u32)-> Self {
+    pub fn with_cam_texel_res(mut self, res: u32) -> Self {
         self.camera_texel_res = res;
         self
     }
@@ -113,6 +115,9 @@ impl AppExt for App {
         .add_plugins(EguiPlugin::default())
         .add_plugins(AsepriteUltraPlugin)
         .add_systems(Startup, set_fps);
+
+        #[cfg(feature = "avian")]
+        self.add_plugins(AsepriteColliderPlugin);
 
         if settings.use_ldtk {
             self.add_plugins(LdtkPlugin).add_plugins(IntGridCellsPlugin);
